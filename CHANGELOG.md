@@ -20,22 +20,45 @@ Format: * (**scope**) Description (#PR or commit)
 
 ## [Unreleased]
 
+---
+
+## [0.25.0] - 2026-12-07
+
 ### Security
+
+* (**deps**) Apply the December 2026 security patches for CosmWasm (CWA-2026-005, CWA-2026-006, CWA-2026-007, CWA-2026-008), Cosmos SDK (GHSA-m5cv-cwvp-25hg) and CometBFT (GHSA-xhmq-g59g-c4cv)
+
+### State-Breaking
+
+* (**upgrades**) Add the `v025` upgrade handler
+* (**wasm**) Add `TxContractsDecorator` to the ante handler, enabling the wasmd setup gas discount for repeated calls to the same contract code in a transaction
+
+### Bug Fixes
+
+* (**app**) Filter the `cannot get tx contracts from context` warning from node logs
+
+### Dependencies
+
+* (**deps**) Bump cosmos-sdk to v0.53.9, cometbft to v0.38.27, wasmd to v0.54.12, wasmvm to v2.2.11, ibc-go to v8.8.0
+* (**build**) Require Go 1.25
+
+### CI
+
+* (**build**) Build with `-trimpath` and stripped symbols unless `BITSONG_BUILD_OPTIONS` contains `nostrip`
+* (**docker**) Download `libwasmvm_muslc` from the wasmvm release with pinned checksums
+
+---
+
+## [0.24.0] - 2026-06-23
 
 ### State-Breaking
 
 * (**hyperlane**) Integrate Hyperlane Core and Warp modules for cross-chain messaging and token bridging, registered via the `v024` upgrade handler (#301)
 
-### Features
-
-### Bug Fixes
-
 ### Dependencies
 
 * (**deps**) Add `hyperlane-cosmos v1.1.0` dependency (#301)
 * (**deps**) Bump cosmos-sdk to v0.53.7, cometbft to v0.38.23, wasmd to v0.53.4 (#301)
-
-### Documentation
 
 ### CI
 
