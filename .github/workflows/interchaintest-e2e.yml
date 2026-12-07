@@ -14,7 +14,7 @@ permissions:
   packages: write
 
 env:
-  GO_VERSION: 1.23.0
+  GO_VERSION: 1.25.14
   TAR_PATH: /tmp/bitsong-docker-image.tar
   IMAGE_NAME: bitsong-docker-image
 

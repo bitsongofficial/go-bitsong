@@ -77,6 +77,7 @@ import (
 	v022 "github.com/bitsongofficial/go-bitsong/app/upgrades/v022"
 	v023 "github.com/bitsongofficial/go-bitsong/app/upgrades/v023"
 	v024 "github.com/bitsongofficial/go-bitsong/app/upgrades/v024"
+	v025 "github.com/bitsongofficial/go-bitsong/app/upgrades/v025"
 	// unnamed import of statik for swagger UI support
 	// _ "github.com/bitsongofficial/go-bitsong/swagger/statik"
 )
@@ -98,7 +99,7 @@ var (
 	Upgrades = []upgrades.Upgrade{
 		// v010.Upgrade, v011.Upgrade, v013.Upgrade, v014.Upgrade,
 		// v015.Upgrade, v016.Upgrade, v018.Upgrade, v020.Upgrade,
-		v021.Upgrade, v022.Upgrade, v023.Upgrade, v024.Upgrade,
+		v021.Upgrade, v022.Upgrade, v023.Upgrade, v024.Upgrade, v025.Upgrade,
 	}
 )
 
@@ -230,6 +231,7 @@ func NewBitsongApp(
 	interfaceRegistry := encodingConfig.InterfaceRegistry
 	txConfig := encodingConfig.TxConfig
 
+	logger = NewWarnFilterLogger(logger, wasmTxContractsMissingMsg)
 	bApp := baseapp.NewBaseApp(appName, logger, db, txConfig.TxDecoder(), baseAppOptions...)
 	bApp.SetCommitMultiStoreTracer(traceStore)
 	bApp.SetVersion(version.Version)
@@ -247,7 +249,7 @@ func NewBitsongApp(
 
 	app.homePath = homePath
 	wasmDir := filepath.Join(homePath, "wasm")
-	wasmConfig, err := wasm.ReadWasmConfig(appOpts)
+	wasmConfig, err := wasm.ReadNodeConfig(appOpts)
 	if err != nil {
 		panic("error while reading wasm config: " + err.Error())
 	}

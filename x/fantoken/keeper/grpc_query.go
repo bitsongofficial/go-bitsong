@@ -52,7 +52,7 @@ func (k Keeper) FanTokens(c context.Context, req *types.QueryFanTokensRequest) (
 	if len(req.Authority) > 0 {
 		owner, err = sdk.AccAddressFromBech32(req.Authority)
 		if err != nil {
-			return nil, status.Errorf(codes.InvalidArgument, fmt.Sprintf("invalid authority address (%s)", err))
+			return nil, status.Error(codes.InvalidArgument, fmt.Sprintf("invalid authority address (%s)", err))
 		}
 	}
 
