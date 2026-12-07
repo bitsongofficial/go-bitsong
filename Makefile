@@ -117,11 +117,17 @@ endif
 ifeq ($(LINK_STATICALLY),true)
   ldflags += -linkmode=external -extldflags "-Wl,-z,muldefs -static"
 endif
+ifeq (,$(findstring nostrip,$(BITSONG_BUILD_OPTIONS)))
+  ldflags += -w -s
+endif
 
 ldflags += $(LDFLAGS)
 ldflags := $(strip $(ldflags))
 
 BUILD_FLAGS := -tags "$(build_tags)" -ldflags '$(ldflags)'
+ifeq (,$(findstring nostrip,$(BITSONG_BUILD_OPTIONS)))
+  BUILD_FLAGS += -trimpath
+endif
 
 
 

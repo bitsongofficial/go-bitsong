@@ -1,6 +1,6 @@
 # docker build . -t bitsongofficial/go-bitsong:latest
 # docker run --rm -it bitsongofficial/go-bitsong:latest /bin/sh
-FROM golang:1.23-alpine AS go-builder
+FROM golang:1.25.14-alpine3.23 AS go-builder
 
 # this comes from standard alpine nightly file
 #  https://github.com/rust-lang/docker-rust-nightly/blob/master/alpine3.12/Dockerfile
@@ -18,21 +18,23 @@ WORKDIR /code
 # Download dependencies and CosmWasm libwasmvm if found.
 ADD go.mod go.sum ./
 
-# Cosmwasm - Download correct libwasmvm version
+RUN go mod download
 RUN ARCH=$(uname -m) && WASMVM_VERSION=$(go list -m github.com/CosmWasm/wasmvm/v2 | sed 's/.* //') && \
     wget https://github.com/CosmWasm/wasmvm/releases/download/$WASMVM_VERSION/libwasmvm_muslc.$ARCH.a \
     -O /lib/libwasmvm_muslc.$ARCH.a && \
-    # verify checksum
-    wget https://github.com/CosmWasm/wasmvm/releases/download/$WASMVM_VERSION/checksums.txt -O /tmp/checksums.txt && \
-    sha256sum /lib/libwasmvm_muslc.$ARCH.a | grep $(cat /tmp/checksums.txt | grep libwasmvm_muslc.$ARCH | cut -d ' ' -f 1) 
+    sha256sum /lib/libwasmvm_muslc.$ARCH.a | grep -E "fddb681e52fcc409b2bd51af1f4e9692506d0617ce6095f37a8fc66f1b5cf3b6|02b482476754fc1c7ad04f98710de840b2b2d48eb08d427243b1580780fa4200"
 
 # Copy over code
 COPY . /code/
 
+ARG GIT_VERSION
+ARG GIT_COMMIT
+
 # force it to use static lib (from above) not standard libgo_cosmwasm.so file
 # then log output of file /code/build/bitsongd
 # then ensure static linking
-RUN LEDGER_ENABLED=false BUILD_TAGS=muslc LINK_STATICALLY=true make build \
+RUN LEDGER_ENABLED=false BUILD_TAGS=muslc LINK_STATICALLY=true GOFLAGS=-buildvcs=false \
+    make build ${GIT_VERSION:+VERSION=$GIT_VERSION} ${GIT_COMMIT:+COMMIT=$GIT_COMMIT} \
   && file /code/build/bitsongd \
   && echo "Ensuring binary is statically linked ..." \
   && (file /code/build/bitsongd | grep "statically linked")
